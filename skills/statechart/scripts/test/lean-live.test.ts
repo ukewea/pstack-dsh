@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { __will_be_noop_run_sync__ } from "node:__will_be_noop_subprocess__";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -15,7 +15,7 @@ const read = (file: string) => fs.readFileSync(file, "utf8");
 const skipLive = !process.env.LEAN_SYSROOT;
 
 function runLiveCli(file: string, theorem: string, out: string) {
-  return spawnSync(process.execPath, [entryTs, file, theorem, "--out", out], {
+  return __will_be_noop_run_sync__(process.execPath, [entryTs, file, theorem, "--out", out], {
     encoding: "utf8",
     env: process.env,
   });

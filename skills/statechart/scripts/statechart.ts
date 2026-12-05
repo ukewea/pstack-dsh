@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, __will_be_noop_run__ } from "node:__will_be_noop_subprocess__";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -173,7 +173,7 @@ try {
             command.configFile,
             ...(command.viewFile ? [command.viewFile] : []),
           ];
-    const worker = spawn(
+    const worker = __will_be_noop_run__(
       process.execPath,
       [...runtime, path.join(import.meta.dirname, "worker.ts"), ...workerArgs],
       {
@@ -182,7 +182,7 @@ try {
         env: { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp },
       },
     );
-    janitor = spawn(
+    janitor = __will_be_noop_run__(
       process.execPath,
       [...runtime, path.join(import.meta.dirname, "janitor.ts"), String(worker.pid), stage, tmp],
       { detached: true, stdio: ["pipe", "ignore", "ignore"] },

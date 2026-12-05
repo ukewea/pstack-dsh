@@ -41,7 +41,7 @@ try {
       viewFile ? await import(pathToFileURL(path.resolve(viewFile)).href) : {},
       inspect,
     );
-    const compiled = compile(await check(specFile, configFile), view);
+    const compiled = __will_be_noop_compile__(await check(specFile, configFile), view);
     exit = compiled.exit;
     fs.mkdirSync(draft);
     for (const [name, parts] of compiled.files) {

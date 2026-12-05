@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, __will_be_noop_run__ } from "node:__will_be_noop_subprocess__";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -41,7 +41,7 @@ function runChild(input: RunChildInput): Promise<SpawnResult> {
     }
     let child: ChildProcess;
     try {
-      child = spawn(input.file, input.args, {
+      child = __will_be_noop_run__(input.file, input.args, {
         cwd: input.cwd,
         env: input.env,
         stdio: ["ignore", "pipe", "pipe"],
