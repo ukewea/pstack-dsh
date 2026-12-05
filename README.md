@@ -9,7 +9,7 @@
 Open **Settings → Plugins → Add plugin** and enter this in “Package name or address”:
 
 ```text
-github:ukewea/pstack-dsh#v0.3.6
+github:ukewea/pstack-dsh#v0.3.7
 ```
 
 桌面端插件管理器负责 Desktop profile 和内置包管理器。本发布已包含编译好的 `lib/`；普通使用不需要 clone 或本地构建。若应用提示刷新或重新打开，请按提示完成。
@@ -19,7 +19,7 @@ The desktop plugin manager owns the Desktop profile and bundled package manager.
 ### Web CLI
 
 ```sh
-dsh plugin --profile web add github:ukewea/pstack-dsh#v0.3.6
+dsh plugin --profile web add github:ukewea/pstack-dsh#v0.3.7
 ```
 
 这条官方 CLI 命令只写入 `web` profile，不能修改 Desktop App 的 profile。对于已运行的 Web Host，请重新打开该 Host 一次，再刷新网页。
@@ -191,6 +191,7 @@ Every agent `/poteto-mode` starts reads [`worker.md`](./skills/poteto-mode/worke
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. points you at **Settings → pstack**, which writes `$DSH_HOME/pstack-dsh.json`. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | you want to cut agent-facing markdown bloat. inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
 | [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
 | [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
@@ -249,9 +250,9 @@ Twenty-four short skills, one principle each. `poteto-mode` indexes them inline 
 
 ## 上游 0.15 同步 / Upstream sync
 
-技能内容同步至 `cursor/plugins` 的 pstack 0.15.50，提交 `eb55343ae3a4756eb49fee9367d1e870992414b4`。保留 DSH 工具和角色路由。未包含 Cursor 专用的 make-bot-ui、poteto-help 和 automations，也未包含 ketchup-video（DSH 没有视频渲染，网页对话不能播放 mp4）。
+技能内容同步至 `cursor/plugins` 的 pstack 0.15.51，提交 `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`。保留 DSH 工具和角色路由。未包含 Cursor 专用的 make-bot-ui、poteto-help 和 automations，也未包含 ketchup-video（DSH 没有视频渲染，网页对话不能播放 mp4）。
 
-Skill content is synced to pstack 0.15.50 from `cursor/plugins` (commit `eb55343ae3a4756eb49fee9367d1e870992414b4`), keeping DSH tools and role routing. Not included: Cursor-only make-bot-ui, poteto-help and automations, and ketchup-video (DSH has no video renderer and its web chat cannot play mp4).
+Skill content is synced to pstack 0.15.51 from `cursor/plugins` (commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`), keeping DSH tools and role routing. Not included: Cursor-only make-bot-ui, poteto-help and automations, and ketchup-video (DSH has no video renderer and its web chat cannot play mp4).
 
 设置页的「Poteto 0.15 推荐」仅供参考，不会替换用户已保存的模型或 effort。`how-critics` 不再显示或启动代理，旧配置仍可读写并保留。不包含 Cursor 专用的 make-bot-ui。
 
