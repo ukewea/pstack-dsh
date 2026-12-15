@@ -23,7 +23,7 @@ Official model-facing `subagent` cannot take a pstack role. This plugin register
 | Leaf skills from poteto-mode (principles, `how`, `why`, `unslop`, …) | `read` tool on `../<name>/SKILL.md`, resolved against the `Base directory for this skill:` line that DSH prints in `<skill_resources>` when `/poteto-mode` loads. Not the `skill` tool. A file read works whatever the skill's invocation flags are. | `packages/skill/skill/src/index.ts` `renderSkillContent`; `packages/skill/skill-filesystem/src/index.ts` `resourceBase`; `packages/fs/tool-fs/src/read.ts` |
 | Plugin install | npm bundle `dsh.bundle.patch` → `dsh plugin --profile web add github:ukewea/pstack-dsh` (pnpm, then restart Host and reload) | `docs/user/develop/basic/publish.md` |
 | Settings GUI | Official **`settings.section`** list slot. This plugin registers id `pstack`, order 16, nav from `ctx.locale` (zh/en). Browser `dsh.client` + Host `GET`/`PUT` `/plugins/pstack-dsh/settings` on `ctx.webServer`. Overlay file unchanged. **Hypothesis:** slash skills cannot call `openSection`; that method is onboarding-only on `SettingsRoot`. | `packages/client/ui-settings/src/client/contract/slots.ts` `settings.section`; `packages/client/ui-settings-models/src/client/index.ts`; `packages/client/ui-settings-plugins/src/client/index.ts`; `packages/client/ui-settings-general/src/client/SettingsRoot.tsx` `openSection`; `packages/host/webserver/src/index.ts` `webServer.register`; dsh-oauth-login `src/client/index.tsx` |
-| Spawn child | Model-facing official tool **`subagent`**: `description`, `prompt`, optional `cwd`. This plugin's **`pstack_spawn`**: those plus `role`, optional `route_index`, and optional `run_in_background`. Internally `ctx.subagents.startActivation` with `delivery: parent` unless `run_in_background` is false. | `packages/subagent/tool-subagent/src/index.ts` on DSH 0.2.2-rc.1 |
+| Spawn child | Model-facing official tool **`subagent`**: `description`, `prompt`, optional `name`; optional `cwd` on 0.2.2-rc.5 only (0.3.0 removed it). This plugin's **`pstack_spawn`**: `description`, `prompt`, `role`, optional `cwd` (both versions), optional `route_index`, and optional `run_in_background`. Internally `ctx.subagents.startActivation` with `delivery: parent` unless `run_in_background` is false. | `packages/subagent/tool-subagent/src/index.ts` on DSH 0.2.2-rc.5 and 0.3.0-rc.2 |
 | Per-child model | `AgentOptions` `{ provider?, model?, maxTokens? }` on `SubagentStartRequest.agentOptions`. Not a model-facing `subagent` field. "Another model requires another named tool instance" unless a plugin sets `agentOptions` at start. Overlay maps a logged-in route onto that object. Omit it to inherit the parent. | `packages/core/agent/src/runtime-types.ts` `AgentOptions`; `packages/subagent/subagent/src/types.ts` `SubagentStartRequest.agentOptions`; `packages/subagent/tool-subagent/README.md` Config `agentOptions` |
 | Per-role reasoning effort | **Not on `subagent`.** Overlay effort is `AgentOptions.reasoningEffort` on the child start request, checked against `resolveModelInfo().reasoning.efforts` before start. Empty or omitted effort inherits the parent. Never copy grok `xhigh/high/medium/low` or Cursor `max` unless that exact id is on **this** route. Do not change provider, model, or effort from `agent/request`. | `packages/core/agent/src/runtime-types.ts` `AgentOptions.reasoningEffort`; `packages/subagent/subagent/src/types.ts` `SubagentStartRequest.agentOptions`; `packages/core/agent-loop/src/agent.ts` rejects `agent/request` route changes |
 | Worker rules (`worker.md`) | `pstack_spawn` puts `Read <skills>/poteto-mode/worker.md before anything else.` on the first line of every child prompt, every role included. With the official `subagent` tool the parent writes that line itself. The system-context hint is unchanged: it names the skills root, not worker.md, because it reaches every DSH subagent, pstack or not. | upstream 0.15.43 `skills/poteto-mode/worker.md`; `src/tools.ts` `workerKickoffLine` |
@@ -32,10 +32,10 @@ Official model-facing `subagent` cannot take a pstack role. This plugin register
 | Isolation / worktree / Cursor cloud | **No field** on `subagent`. Spawn-in-process inherits parent cwd. Drop `environment: "cloud"`. Parent may `git worktree add` and put the path in the prompt. | `packages/subagent/subagent-spawn-in-process/README.md` |
 | Chat visuals (`/ketchup`) | DSH Web renders inline images from `![alt](</absolute/path>)`: screenshots, GIF, PNG and SVG. `/api/file` serves SVG as `image/svg+xml` under `sandbox; default-src 'none'`, so presentation attributes render and `<style>`, scripts and external resources do not (checked live on 0.2.2-rc.1). ketchup writes diagrams to `/tmp/pstack-ketchup/`, which the workspace-write sandbox allows. No Mermaid rendering, no inline video, no raw HTML; HTML files open in the preview sidebar from a link or `present`. | `packages/client/ui-chat` `localPathMediaUrl`; `packages/util/workspace-path` `fileMediaUrl`; `packages/client/ui-sidebar-documentpreview` |
 | Current session history (`/ketchup`) | Skill content, goal rounds, runtime context, file-change and subagent notices arrive as user-role messages; only typed text is the user's. After compaction the earlier span is a `<compacted-summary>`. `session_event_search` / `session_event_read` exist only when the session-search bundle is enabled. | `packages/compaction/compaction-basic`; `packages/experimental/session-search` |
-| Nested spawn | `maxDepth` is a runtime setting (Plugins → Subagent); DSH 0.2.2-rc.1 defaults it to **1**, so a child cannot spawn its own children unless the user raises it. Playbooks that used nested Cursor Task + worktree still prefer parent-owned fan-out so isolation stays in the prompt. | `packages/subagent/tool-subagent/src/index.ts` `maxDepth` default `3` |
+| Nested spawn | `maxDepth` is a runtime setting (Plugins → Subagent); DSH 0.2.2-rc.5 and 0.3.0-rc.2 default it to **1**, so a child cannot spawn its own children unless the user raises it. Playbooks that used nested Cursor Task + worktree still prefer parent-owned fan-out so isolation stays in the prompt. | `packages/subagent/subagent/src/index.ts` `maxDepth` default `1` |
 | Todo | `todo_write({ todos: [{ content, status }] })` wholesale replace. Status: `pending` \| `in_progress` \| `completed`. **No** `id`, `merge`, `cancelled`. | `packages/todo/tool-todo/README.md` |
 | Ask human | `ask_user_question` | `packages/interaction/tool-ask-user/README.md` |
-| Overnight /loop | **No** grok `scheduler_create`. Closest shipped tools: `create_goal` / `update_goal` (`dsh-tool-goal`). If those tools are absent, keep iterating in this chat; do not invent a scheduler. | `docs/tool-catalog.md` `#deepseek-aidsh-tool-goal` |
+| Overnight /loop | Two shipped tools split Cursor's `/loop`. `create_goal` / `update_goal` (`dsh-tool-goal`) keep the session working across automatic continuation rounds. `schedule_create` / `schedule_edit` (`dsh-tool-schedule`, in the standard, cordis and ptc presets) wake the session on an `RRULE`; target `this_session` is the `/loop 1h` equivalent. Create a schedule only at the user's explicit request, and only from the top-level session: a child's schedule calls are refused. A background `bash` job wakes an idle owner when it completes, so an event watcher needs no polling. If a tool is absent, keep iterating in this chat; do not invent one. | `packages/goal/tool-goal`; `packages/schedule/tool-schedule`; `packages/jobs/tool-jobs` `completionDelivery: 'wakeup'` |
 | Credentials (presence only) | `ctx.credentials.describe(ref)` → `{ configured }` never the value | `packages/credentials/credentials/README.md` |
 | DSH home | `$DSH_HOME`, else `~/.dsh` | `packages/util/home-paths/README.md` |
 | DeepSeek default key ref | `DEEPSEEK_API_KEY` on provider `deepseek-official` | `packages/llm/llm-deepseek/src/index.ts` `DEFAULT_API_KEY_ENV`, `PROVIDER` |
@@ -47,15 +47,16 @@ Official model-facing `subagent` cannot take a pstack role. This plugin register
 
 ## Official `subagent` fields the model may send
 
-Installed `@deepseek-ai/dsh-tool-subagent` 0.2.2-rc.1, the package that corresponds to commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db` in this environment:
+`@deepseek-ai/dsh-tool-subagent` at `dsh-v0.2.2-rc.5` and `dsh-v0.3.0-rc.2`:
 
 - `description` (string, required)
 - `prompt` (string, required)
-- `cwd` (string, optional)
+- `name` (string, optional: lower-case short name, unique among your children)
+- `cwd` (string, optional) on 0.2.2-rc.5 only. 0.3.0 has no `cwd`; put the directory in the prompt.
 
-There is no `run_in_background`. The tool always returns `{ kind: 'activation', subagentId }` and starts with `delivery: parent`. Do not send `run_in_background` on this fallback. A booted tool may also list `agent_preset`, or `provider` / `model` / `reasoning_effort` when model selection is enabled; do not invent those when they are absent. This fallback inherits the parent and cannot apply the pstack overlay.
+There is no `run_in_background`. The tool returns `{ kind: 'activation', name }` and starts with `delivery: parent`. Do not send `run_in_background` on this fallback. A booted tool may also list `agent_preset`, or `provider` / `model` / `reasoning_effort` when model selection is enabled; do not invent those when they are absent. Without those fields this fallback inherits the parent and cannot apply the pstack overlay.
 
-`pstack_spawn` is the call that still accepts `run_in_background`. Omitted or true returns the child id and the runtime notifies the parent once. `false` waits in the tool and does not also notify the parent.
+`pstack_spawn` is the call that still accepts `run_in_background` and `cwd` on both versions. Omitted or true returns the child id and the runtime notifies the parent once. `false` waits in the tool and does not also notify the parent.
 
 ## Default spawn shape
 
@@ -72,7 +73,7 @@ pstack_spawn
 
 Do not send model or effort on that call. Route and effort come from `$DSH_HOME/pstack-dsh.json` when that role is mapped to a live logged-in route; otherwise the child inherits this conversation.
 
-If `pstack_spawn` is missing, fall back to official `subagent` with `description`, `prompt`, and optional `cwd`. Do not send `run_in_background` on that tool. That path inherits the parent and cannot apply the overlay.
+If `pstack_spawn` is missing, fall back to official `subagent` with `description` and `prompt` (plus `cwd` on 0.2.2-rc.5 only). Do not send `run_in_background` on that tool. That path inherits the parent and cannot apply the overlay.
 
 Then wait for the one parent settlement notice. `run_in_background: false` returns the result here instead, with no second notice. Cancel with `interrupt_agent`. Do not use `job_output` or `job_kill`.
 
@@ -105,6 +106,6 @@ Empty catalog: inherit parent. Tell the user to add a key or install/login [dsh-
 | grok `task.reasoning_effort` | Not on grok `task` either; also not on DSH `subagent`. |
 | grok `~/.grok/roles` | DSH does not use that tree. Overlay is `$DSH_HOME/pstack-dsh.json`. |
 | Cursor `~/.cursor/rules/pstack-models.mdc` | Cursor-only. |
-| grok `scheduler_create` / Cursor `/loop` | Not in DSH. Use `create_goal` when present. |
+| grok `scheduler_create` / Cursor `/loop` | Split: `create_goal` for continuation, `schedule_create` (`this_session`) for timed wakes. See the Overnight /loop row. |
 | grok `get_task_output` | One parent settlement notice, or the foreground tool result. Not `job_output`. |
 | Cursor `AskQuestion` / `TodoWrite` | DSH `ask_user_question` / `todo_write`. |

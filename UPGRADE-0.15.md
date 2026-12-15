@@ -33,7 +33,7 @@ Each text change was compared against both upstream versions and the candidate's
 
 The locally customized setup instructions and catalog remain. Only the retired how-critic invocation entries are removed from the spawn reference. Handling the old configuration key belongs to the runtime compatibility change, not to these Markdown instructions.
 
-Long-running work follows the available DSH goal tools and their authorization rules. These docs do not install or promise a Cursor scheduler, cloud-sleeper, or a second Host.
+Long-running work follows the available DSH goal and schedule tools and their authorization rules. Cursor's `/loop` maps to `create_goal` plus `schedule_create` (`this_session`), which DSH 0.2.2-rc.5 and 0.3.0-rc.2 both ship. These docs do not install a cloud-sleeper or a second Host.
 
 ## Excluded
 
