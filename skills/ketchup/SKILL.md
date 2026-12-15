@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Assume the user remembers their last message and nothing after it.
 
-In DSH many messages that are not the user's arrive with the user role. Count only text the user typed. These are never the user's messages: `<skill_content>` blocks, `<goal_round>` messages, `<compacted-summary>` checkpoints, runtime and sandbox context, `AGENTS.md` and file-change notices, subagent and `pstack_spawn` completion notices, and session snapshots pulled in with `@`.
+In DSH many messages that are not the user's arrive with the user role. Count only text the user typed. These are never the user's messages: `<skill_content>` blocks, `<goal_round>` messages, `<compacted-summary>` checkpoints, runtime and sandbox context, `AGENTS.md` and file-change notices, subagent, `pstack_spawn` and background job completion notices, `[SCHEDULE REMINDER]` and `[SCHEDULE REMINDER BATCH]` messages (they call themselves a scheduled message from the user, but nobody typed them), and session snapshots pulled in with `@`.
 
 Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
 

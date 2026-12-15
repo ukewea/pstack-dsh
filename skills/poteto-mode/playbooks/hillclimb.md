@@ -13,7 +13,7 @@ Core discipline: one change, one measurement, keep or revert. Never stack untest
    - Measure before and after with the frozen harness, and run the regression tests.
    - Accept only when the metric moves past noise and the tests stay green. Otherwise revert the change in full. A tweak that "might help" is not kept.
    - One commit per accepted fix. Stage only files you changed with `git add <files>`, never `-A`. Log the row either way, kept or reverted.
-   Each iteration ends in a check before the next begins per the **sequence-verifiable-units** principle skill. If the run is unattended, borrow only the wake mechanism from `playbooks/autonomous-run.md`, not its stop rule.
+   Each iteration ends in a check before the next begins per the **sequence-verifiable-units** principle skill. If the run is unattended, borrow only the wake mechanism from `playbooks/autonomous-run.md` (a schedule only if the user asked for timed wakes), not its stop rule.
 6. Push past the first plateau. After several rejects, pivot category, combine near-misses, re-read the source, or try a different mechanism. Correctness and simplicity outrank the number. Revert a win that breaks behavior, and keep a simplification that holds the number per the **laziness-protocol** principle skill.
 7. Stop when the predicate is met, or report that remaining ideas are marginal and not worth their cost. The latter is not goal completion. Don't relax the predicate, and don't quit while cheap untried hypotheses remain. Follow the goal tools' gates when reporting a blocker.
 8. Run **Opening a PR** with the accepted commits stacked in the order they landed.

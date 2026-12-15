@@ -64,11 +64,13 @@ describe('settings route authentication', () => {
     registerPstackSettingsRoutes(ctx, host)
     assert.equal(route?.auth, undefined, 'route keeps the 0.3.0 default auth: required')
 
+    // A loopback socket, so the 403 below comes from the Origin comparison, not the remote-address check.
     const socket = new Socket()
+    Object.defineProperty(socket, 'remoteAddress', { value: '127.0.0.1' })
     const req = new IncomingMessage(socket)
     req.method = 'GET'
     req.url = SETTINGS_SNAPSHOT_PATH
-    req.headers = { host: 'evil.example' }
+    req.headers = { host: '127.0.0.1:43127', origin: 'http://evil.example' }
     const res = new ServerResponse(req)
     mock.method(res, 'writeHead', (status: number) => { res.statusCode = status; return res })
     mock.method(res, 'end', () => res)

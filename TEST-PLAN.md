@@ -8,7 +8,10 @@ Cola does not have to be the guinea pig. Run these against a local DSH install.
 npm install
 npm test
 npm run typecheck
+scripts/test-dsh-0.2.2.sh   # typecheck and tests against DSH 0.2.2-rc.5 in a temporary copy
 ```
+
+`npm test` runs against DSH 0.3.0 (devDependencies). Both lines must pass before a release.
 
 `tests/static-call-sites.spec.ts` greps skills and docs for harness leftovers:
 
@@ -40,7 +43,7 @@ From a page opened at that URL, POST `{ type: 'client-request', rpcId, method, p
 - `agentPresets/list` with `args: {}` lists `pstack-poteto` and `pstack-comment-sicko`, neither `broken`.
 - `skills/list` with `args: { request: { sessionId } }` lists every bundled skill under `node_modules/pstack-dsh/skills/`.
 
-With a model (needs a real request): ask a session to start one child with DSH's built-in `subagent` tool (not `pstack_spawn`) and have the child read poteto-mode and quote its first heading. The child must use the read tool on the absolute path from its system context and must not call `skill` for poteto-mode. Also run both `pstack_spawn` modes (`run_in_background` true and false) on the current DSH runtime.
+With a model (needs a real request): ask a session to start one child with DSH's built-in `subagent` tool (not `pstack_spawn`) and have the child read poteto-mode and quote its first heading. The child must use the read tool on the absolute path from its system context and must not call `skill` for poteto-mode. Also run both `pstack_spawn` modes (`run_in_background` true and false) on DSH 0.2.2-rc.5 and on 0.3.0-rc.2.
 
 ## Catalog / overlay (no network models required)
 
@@ -72,7 +75,7 @@ After the bundle has been activated on the intended Host (initial bundle install
 
 `lib/` is committed, so installing pstack never builds it. Rebuild `lib/` after changing `src/`, and commit it with the source change.
 
-The build uses the official DSH client preset `packages/client/tsdown.client.ts` and the `tsdown` installed with it. That preset is not published to npm, so it comes from a deepseek-harness git checkout at the tag this package targets (the preset stamps the checkout's commit, so a source tarball does not work):
+The build uses the official DSH client preset `packages/client/tsdown.client.ts` and the `tsdown` installed with it. That preset is not published to npm, so it comes from a deepseek-harness git checkout (the preset stamps the checkout's commit, so a source tarball does not work). The committed `lib/` is built and gate-checked with the `dsh-v0.2.2-rc.1` toolchain below; that tag is only the build toolchain, not a supported runtime (supported runtimes are 0.2.2-rc.5 and 0.3.0-rc.2):
 
 ```sh
 git clone --depth 1 --branch dsh-v0.2.2-rc.1 https://github.com/deepseek-ai/deepseek-harness.git ~/dev/deepseek-harness
