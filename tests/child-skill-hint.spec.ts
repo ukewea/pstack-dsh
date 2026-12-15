@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import { SystemPrompt, renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
+import { mountAgentLoopTestDependencies } from './support/agent-loop-testkit/lib/index.js'
 import { CHILD_SKILL_HINT_NAME, assemblyDepth, childSkillHint, childSkillHintText, watchChildSkillHint } from '../src/child-skill-hint.ts'
 import { defaultSkillsRoot } from '../src/skills-provider.ts'
 
@@ -39,7 +40,9 @@ describe('child skill hint', () => {
 
   it('assembles into a child prompt and not into a top-level prompt', async () => {
     const ctx = new Context()
-    ctx.plugin(SystemPrompt, {})
+    // DSH 0.3.0's system prompt needs session projections (and their data
+    // service) first; the testkit mounts the same prerequisites a Host has.
+    await mountAgentLoopTestDependencies(ctx)
     watchChildSkillHint(ctx)
     await new Promise(resolve => setTimeout(resolve, 20))
     const prompt = ctx.get('systemPrompt') as SystemPrompt

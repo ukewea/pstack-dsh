@@ -93,7 +93,7 @@ Follow [`../setup-pstack/references/spawn.md`](../setup-pstack/references/spawn.
 
 DSH `subagent` has no worktree field. When workers must not share a tree, this parent creates the worktree and puts the path in the prompt. Nested spawn depth is a runtime setting, so playbook fan-out still belongs on the parent when isolation or overlay routing matters.
 
-If `pstack_spawn` is missing, fall back to official `subagent` with `description`, `prompt`, and optional `cwd`. Write the `worker.md` line first in that prompt. Do not send `run_in_background` on that tool. That path inherits this conversation.
+If `pstack_spawn` is missing, fall back to official `subagent` with `description` and `prompt`. Do not send `cwd`; name the directory in the prompt instead. Write the `worker.md` line first in that prompt. Do not send `run_in_background` on that tool. That path inherits this conversation.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt with `role: independent-verifier`, on another vendor's route when the overlay maps one.
 

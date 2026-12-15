@@ -25,7 +25,7 @@ Route and effort come from `$DSH_HOME/pstack-dsh.json` when Settings → pstack 
 
 ## Fallback
 
-If `pstack_spawn` is not registered, call official `subagent` with `description`, `prompt`, and optional `cwd`. That schema has no `run_in_background`. The call returns a child id and the runtime notifies the parent once. You lose per-role overlay. Write `Read <path>/worker.md before anything else.` as the first line of the prompt yourself, with the path to poteto-mode's `worker.md`.
+If `pstack_spawn` is not registered, call official `subagent` with `description` and `prompt`. That schema has no `run_in_background`, and DSH 0.3.0 removed its `cwd`; name the directory in the prompt instead. The call returns a child id and the runtime notifies the parent once. You lose per-role overlay. Write `Read <path>/worker.md before anything else.` as the first line of the prompt yourself, with the path to poteto-mode's `worker.md`.
 
 ## Wait and cancel
 

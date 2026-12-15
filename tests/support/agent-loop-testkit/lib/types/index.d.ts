@@ -7,10 +7,16 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { Agent, AgentOptions, InboxTarget } from '@deepseek-ai/dsh-agent';
 import type { SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session';
-import type { Config as SystemPromptConfig } from '@deepseek-ai/dsh-system-prompt';
+import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 export { createInboxStub, unsupportedInbox } from './inbox.ts';
 export { unsupportedModel } from './model.ts';
 export { provideWorkingDirectoryFixture } from './working-directory-fixture.ts';
+export { MemorySessionDataService } from './session-data.ts';
+export type { DecodedSessionLog, ReplayDecodedLogOptions } from './session-data.ts';
+export { checkpointRowsOf, restoreCheckpoint } from './session-checkpoint.ts';
+export type { CheckpointRows, RestoredCheckpoint } from './session-checkpoint.ts';
+export { createDetachedSession, createLiveSession, createUnpublishedSession, prepareStoredSession, replaySessionFixture } from './session-fixtures.ts';
+export type { LiveSessionOptions, PrepareStoredSessionOptions, ReplaySessionFixtureOptions, UnpublishedSessionOptions } from './session-fixtures.ts';
 /** Test driver for production Agents created by a mounted AgentLoop. */
 export interface AgentLoopTestHarness {
     /**
@@ -32,10 +38,10 @@ export interface AgentLoopTestHarness {
 }
 /** Configuration forwarded to the prerequisite service plugins. */
 export interface AgentLoopTestDependenciesOptions {
-    /** Mount the real directory owner and a local filesystem for directory-aware tests. */
+    /** Mount the real directory owner, its runtime context, and a local filesystem for directory-aware tests. */
     readonly workingDirectory?: boolean;
     /** Configuration for the system-prompt registry. */
-    readonly systemPrompt?: SystemPromptConfig;
+    readonly systemPrompt?: NonNullable<Parameters<typeof SystemPrompt.Config>[0]>;
     /** Configuration for the tool registry. */
     readonly tools?: {
         mode?: 'native' | 'ptc';

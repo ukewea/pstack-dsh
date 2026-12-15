@@ -7,26 +7,23 @@ import semver from 'semver'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-const HARNESS = '0.2.2-rc.1'
-const RANGE = '>=0.2.2-rc.1 <0.2.3'
-const ALPHAS = ['0.2.2-alpha.3', '0.2.1-rc.5', '0.2.1-alpha.1', '0.2.0-rc.2']
+const RANGE = '>=0.2.2-rc.5 <0.2.3 || >=0.3.0-rc.2 <0.3.1'
+const ACCEPTED = ['0.2.2-rc.5', '0.2.2', '0.3.0-rc.2', '0.3.0']
+const REJECTED = ['0.2.2-rc.4', '0.2.2-rc.1', '0.2.3-alpha.1', '0.3.0-rc.1', '0.3.1', '0.2.1-rc.5']
 
-describe('DSH 0.2.2-rc.1 peers', () => {
-  it('accepts 0.2.2-rc.1 and rejects 0.2.2 alphas and the 0.2.1 and 0.2.0 series', async () => {
+describe('DSH peers span 0.2.2 and 0.3.0', () => {
+  it('accepts 0.2.2-rc.5+ and 0.3.0-rc.2+ and rejects everything between and around', async () => {
     const manifest = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as {
+      engines: Record<string, string>
       peerDependencies: Record<string, string>
-      devDependencies: Record<string, string>
     }
+    assert.equal(manifest.engines.dsh, RANGE)
     const peers = Object.entries(manifest.peerDependencies).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
     assert.ok(peers.length > 0)
     for (const [name, range] of peers) {
       assert.equal(range, RANGE, name)
-      assert.equal(semver.satisfies(HARNESS, range), true, `${name} must accept ${HARNESS}`)
-      assert.equal(semver.satisfies(HARNESS, '^0.1.2-rc.1'), false)
-      for (const alpha of ALPHAS) {
-        assert.equal(semver.satisfies(alpha, range), false, `${name} must reject ${alpha}`)
-      }
-      assert.equal(manifest.devDependencies[name], RANGE, name)
+      for (const v of ACCEPTED) assert.equal(semver.satisfies(v, range), true, `${name} must accept ${v}`)
+      for (const v of REJECTED) assert.equal(semver.satisfies(v, range), false, `${name} must reject ${v}`)
     }
   })
 })

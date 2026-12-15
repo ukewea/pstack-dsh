@@ -1,7 +1,8 @@
 /** Directory collaborator for consumer-only tests with structural Agent stubs. */
 import type { Context } from '@deepseek-ai/cordis';
 /**
- * Supply fixed directory values without filesystem checks or durable changes.
+ * Supply fixed directory values without filesystem checks or durable changes; every Session selects the
+ * local execution host.
  * @param ctx - context owning this test collaborator.
  * @param defaultDirectory - fallback for fixtures without a Session directory.
  */

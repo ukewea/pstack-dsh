@@ -87,6 +87,7 @@ describe('retired how-critics spawn', () => {
             starts += 1
             return {
               childId: SessionId('unexpected-child'),
+              name: 'unexpected-child',
               messageId: MessageId('unexpected-message'),
               result: Promise.resolve({ output: [], stopReason: 'completed' }),
               async dispose() {},
@@ -119,15 +120,16 @@ describe('retired how-critics spawn', () => {
 })
 
 describe('activation spec shape', () => {
-  // DSH 0.2.2-rc.1 reads the task from spec.request. 0.2.2-rc.2 reads the same
-  // fields from the spec itself and fails on spec.parent.id without them.
-  it('puts the task both on the spec and under request', async () => {
+  // DSH 0.2.2-rc.2 and later read the task from the spec itself; 0.3.0 rejects
+  // the old rc.1 `request` field at the type level, so it is no longer sent.
+  it('puts the task on the spec and nowhere else', async () => {
     const specs: Record<string, unknown>[] = []
     const subagents: SpawnSubagents = {
       async startActivation(spec) {
         specs.push(spec as unknown as Record<string, unknown>)
         return {
           childId: SessionId('child-shape'),
+          name: 'child-shape',
           messageId: MessageId('message-shape'),
           result: Promise.resolve({ output: [], stopReason: 'completed' }),
           async dispose() {},
@@ -148,8 +150,8 @@ describe('activation spec shape', () => {
     }, { agent: parent, signal: new AbortController().signal })
     const spec = specs[0]
     assert.ok(spec !== undefined)
-    const nested = spec.request as Record<string, unknown>
-    for (const view of [spec, nested]) {
+    assert.equal('request' in spec, false)
+    for (const view of [spec]) {
       assert.equal(view.parent, parent)
       assert.equal(view.cwd, '/tmp/shape')
       assert.equal(view.agentPreset, 'pstack-poteto')
@@ -193,6 +195,7 @@ describe('worker.md kickoff line', () => {
           prompts.push(JSON.stringify((spec as unknown as { prompt: unknown }).prompt))
           return {
             childId: SessionId('child-worker'),
+            name: 'child-worker',
             messageId: MessageId('message-worker'),
             result: Promise.resolve({ output: [], stopReason: 'completed' }),
             async dispose() {},

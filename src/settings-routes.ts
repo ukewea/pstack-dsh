@@ -39,16 +39,30 @@ async function handleSave(host: CatalogHost, req: IncomingMessage, res: ServerRe
   }
 }
 
+type RequestRejection = (req: IncomingMessage) => 401 | 403 | undefined
+
+/**
+ * DSH 0.2.2 has the route check its own login with `connection.requestRejection`.
+ * DSH 0.3.0 removed it: the web server admits the request before the handler runs
+ * (routes default to `auth: 'required'`), so there is nothing left to check here.
+ */
+function legacyRequestRejection(ctx: Context): RequestRejection | undefined {
+  const connection = (ctx as unknown as { connection?: { requestRejection?: RequestRejection } }).connection
+  const check = connection?.requestRejection
+  return typeof check === 'function' ? check.bind(connection) : undefined
+}
+
 export function registerPstackSettingsRoutes(ctx: Context, host: CatalogHost): void {
   const webServer = ctx.webServer
   if (webServer === undefined) return
+  const requestRejection = legacyRequestRejection(ctx)
   ctx.effect(() => {
     const routes = [
       webServer.register({
         kind: 'exact',
         path: SETTINGS_SNAPSHOT_PATH,
         handler: async (req, res) => {
-          const rejection = ctx.connection.requestRejection(req)
+          const rejection = requestRejection?.(req)
           if (rejection !== undefined) {
             json(res, rejection, { error: rejection === 401 ? 'unauthorized' : 'forbidden' })
             return

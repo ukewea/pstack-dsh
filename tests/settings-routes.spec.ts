@@ -48,4 +48,32 @@ describe('settings route authentication', () => {
       assert.equal(requestRejection.mock.callCount(), 2)
     }
   })
+
+  it('leaves admission to the DSH 0.3.0 web server when Connection has no requestRejection', async () => {
+    let route: { handler: Handler; auth?: unknown } | undefined
+    const ctx = {
+      connection: {},
+      webServer: {
+        register: (value: { handler: Handler; auth?: unknown }) => { route = value; return () => {} },
+      },
+      effect: (factory: () => () => void) => { factory() },
+    } as unknown as Context
+    const host = new Proxy({}, {
+      get() { throw new Error('settings host must not be touched') },
+    }) as CatalogHost
+    registerPstackSettingsRoutes(ctx, host)
+    assert.equal(route?.auth, undefined, 'route keeps the 0.3.0 default auth: required')
+
+    const socket = new Socket()
+    const req = new IncomingMessage(socket)
+    req.method = 'GET'
+    req.url = SETTINGS_SNAPSHOT_PATH
+    req.headers = { host: 'evil.example' }
+    const res = new ServerResponse(req)
+    mock.method(res, 'writeHead', (status: number) => { res.statusCode = status; return res })
+    mock.method(res, 'end', () => res)
+    await route?.handler(req, res)
+    assert.equal(res.statusCode, 403, 'same-origin check still runs')
+    socket.destroy()
+  })
 })
