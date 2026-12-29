@@ -6,7 +6,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type { Agent, AgentOptions, InboxTarget } from '@deepseek-ai/dsh-agent';
-import type { SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session';
+import type { Session, SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 export { createInboxStub, unsupportedInbox } from './inbox.ts';
 export { unsupportedModel } from './model.ts';
@@ -49,6 +49,32 @@ export interface AgentLoopTestDependenciesOptions {
     };
 }
 /**
+ * Register and announce an already-constructed structural Agent fixture with
+ * source `startup`, returning the awaitable Cordis effect disposer. The
+ * caller-scoped effect unregisters and emits `agent/disposed` on dispose.
+ * @param ctx - context carrying the mounted AgentRegistry whose scope owns the registration.
+ * @param agent - unpublished fixture implementing the full runtime Agent interface.
+ * @returns the awaitable Cordis effect disposer with single-shot teardown.
+ */
+export declare function registerTestAgent(ctx: Context, agent: Agent): ReturnType<Context['effect']>;
+/**
+ * Create an Agent over one Session whose `ctx` carries its own scope, as the Agent loop mints it, without registering
+ * it. Registrations through that `ctx`, such as a tool restriction, apply to this Agent alone.
+ * @param ctx - context with the `tools` service.
+ * @param session - the Agent's Session, whose id the Agent takes.
+ * @param options - model options of the Agent.
+ * @returns the Agent, which the caller enters and announces.
+ */
+export declare function scopedAgent(ctx: Context, session: Session, options?: Agent['options']): Promise<Agent>;
+/**
+ * Register an Agent over one Session, as {@link scopedAgent} creates it.
+ * @param ctx - context with the `agents` and `tools` services.
+ * @param session - the Agent's Session, whose id the Agent takes.
+ * @param options - model options of the Agent.
+ * @returns the registered Agent, announced with `agent/created`.
+ */
+export declare function registerScopedAgent(ctx: Context, session: Session, options?: Agent['options']): Promise<Agent>;
+/**
  * Mount the standard prerequisite services for an AgentLoop test.
  *
  * The function deliberately does not mount AgentLoop or register an adapter,
@@ -61,6 +87,15 @@ export interface AgentLoopTestDependenciesOptions {
  * @returns after every prerequisite service has activated.
  */
 export declare function mountAgentLoopTestDependencies(ctx: Context, options?: AgentLoopTestDependenciesOptions): Promise<void>;
+/**
+ * Create a production Agent that the test context disposes on unload.
+ * @param ctx - test context with the Agent registry and loop mounted.
+ * @param sessionId - shared Agent and Session identity.
+ * @param agentOptions - loop options for this Agent.
+ * @param meta - optional initial working directory.
+ * @returns the published Agent.
+ */
+export declare function createTestAgent(ctx: Context, sessionId: SessionId, agentOptions?: AgentOptions, meta?: Pick<SessionHeader, 'cwd'>): Promise<Agent>;
 /**
  * Mount the production AgentLoop and expose its narrow test-driver operations.
  * Mount {@link mountAgentLoopTestDependencies} and any load-order-sensitive

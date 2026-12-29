@@ -26,9 +26,9 @@ dsh plugin --profile web add github:ukewea/pstack-dsh#v0.4.0
 
 This official CLI command writes only the `web` profile; it cannot modify the Desktop App profile. For an already-running Web Host, reopen that Host once and reload the page.
 
-面向官方 DeepSeek Harness **0.2.2-rc.5 与 0.3.0-rc.2**（npm `@deepseek-ai/dsh@0.2.2-rc.5` / `@0.3.0-rc.2`），同一个版本两边都能装。Node `^22.19.0` 或 `>=24`。`@deepseek-ai/dsh-*` peer 范围是 `>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0`：接受 `0.2.2-rc.5`、`0.2.2`、`0.3.0-rc.2` 与 `0.3.0`，拒绝 `0.2.2-rc.1` 到 `0.2.2-rc.4`、`0.3.0-rc.1`、`0.2.3`/`0.3.1` 预发布与 `0.2.1` 及更早系列。DSH `0.2.2-rc.1` 到 `rc.4` 请使用 pstack-dsh `0.3.7`；DSH `0.2.1` 请使用 pstack-dsh `0.2.5`。
+面向官方 DeepSeek Harness **0.2.2-rc.5、0.3.0-rc.2 与 0.4.0-rc.2**（npm `@deepseek-ai/dsh@0.2.2-rc.5` / `@0.3.0-rc.2` / `@0.4.0-rc.2`），同一个版本三边都能装。Node `^22.19.0` 或 `>=24`。`@deepseek-ai/dsh-*` peer 范围是 `>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`：接受 `0.2.2-rc.5`、`0.2.2`、`0.3.0-rc.2` 到 `0.3.0`、`0.4.0-rc.1` 到 `0.4.0`，拒绝 `0.2.2-rc.1` 到 `0.2.2-rc.4`、`0.3.0-rc.1`、`0.4.0` 的 alpha、`0.2.3`/`0.3.1`/`0.4.1` 预发布与 `0.2.1` 及更早系列。DSH `0.2.2-rc.1` 到 `rc.4` 请使用 pstack-dsh `0.3.7`；DSH `0.2.1` 请使用 pstack-dsh `0.2.5`。
 
-Targets official DeepSeek Harness **0.2.2-rc.5 and 0.3.0-rc.2** (npm `@deepseek-ai/dsh@0.2.2-rc.5` / `@0.3.0-rc.2`); one release installs on both. Node `^22.19.0` or `>=24`. The `@deepseek-ai/dsh-*` peer range is `>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0`: it accepts `0.2.2-rc.5`, `0.2.2`, `0.3.0-rc.2` and `0.3.0`, and rejects `0.2.2-rc.1` through `0.2.2-rc.4`, `0.3.0-rc.1`, `0.2.3` and `0.3.1` prereleases, and the `0.2.1` series and earlier. For DSH `0.2.2-rc.1` through `rc.4`, use pstack-dsh `0.3.7`; for DSH `0.2.1`, use pstack-dsh `0.2.5`.
+Targets official DeepSeek Harness **0.2.2-rc.5, 0.3.0-rc.2 and 0.4.0-rc.2** (npm `@deepseek-ai/dsh@0.2.2-rc.5` / `@0.3.0-rc.2` / `@0.4.0-rc.2`); one release installs on all three. Node `^22.19.0` or `>=24`. The `@deepseek-ai/dsh-*` peer range is `>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0`: it accepts `0.2.2-rc.5`, `0.2.2`, `0.3.0-rc.2` through `0.3.0`, and `0.4.0-rc.1` through `0.4.0`, and rejects `0.2.2-rc.1` through `0.2.2-rc.4`, `0.3.0-rc.1`, the `0.4.0` alphas, `0.2.3`, `0.3.1` and `0.4.1` prereleases, and the `0.2.1` series and earlier. For DSH `0.2.2-rc.1` through `rc.4`, use pstack-dsh `0.3.7`; for DSH `0.2.1`, use pstack-dsh `0.2.5`.
 
 **English title.** pstack-dsh, a DeepSeek Harness port of official pstack.
 
@@ -319,13 +319,14 @@ Slash entry: `/poteto-mode`, plus the bundled playbook and principle skills. [`/
 
 ```sh
 pnpm install
-pnpm test                      # DSH 0.3.0（devDependencies）
-scripts/test-dsh-0.2.2.sh      # DSH 0.2.2-rc.5，在临时副本里装一套 0.2.2 再跑 typecheck 与测试
+pnpm test                          # DSH 0.4.0（devDependencies）
+scripts/test-dsh.sh 0.2.2-rc.5     # 在临时副本里装这一版 DSH，再跑 typecheck 与测试
+scripts/test-dsh.sh 0.3.0-rc.2
 ```
 
-devDependencies 跟随 DSH 0.3.0。`scripts/test-dsh-0.2.2.sh` 不动本仓库与它的 node_modules，发版前两条都要过。
+devDependencies 跟随 DSH 0.4.0。`scripts/test-dsh.sh` 不动本仓库与它的 node_modules，发版前三条都要过。
 
-devDependencies track DSH 0.3.0. `scripts/test-dsh-0.2.2.sh` leaves this repo and its node_modules alone; run both before a release.
+devDependencies track DSH 0.4.0. `scripts/test-dsh.sh` leaves this repo and its node_modules alone; run all three before a release.
 
 不要对用户正在用的 DSH Host 发 `--force`，也不要杀它。对照 [TEST-PLAN.md](./TEST-PLAN.md)。
 

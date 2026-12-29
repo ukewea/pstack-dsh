@@ -7,14 +7,14 @@ import semver from 'semver'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-const RANGE = '>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0'
-const ACCEPTED = ['0.2.2-rc.5', '0.2.2', '0.3.0-rc.2', '0.3.0']
-const REJECTED = ['0.2.2-rc.4', '0.2.2-rc.1', '0.2.3-alpha.1', '0.2.3-alpha.4', '0.3.0-rc.1', '0.3.1', '0.3.1-alpha.1', '0.3.1-rc.1', '0.2.1-rc.5']
+const RANGE = '>=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.2 <0.3.1-0 || >=0.4.0-rc.1 <0.4.1-0'
+const ACCEPTED = ['0.2.2-rc.5', '0.2.2', '0.3.0-rc.2', '0.3.0-rc.5', '0.3.0', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.0']
+const REJECTED = ['0.2.2-rc.4', '0.2.2-rc.1', '0.2.3-alpha.1', '0.2.3-alpha.4', '0.3.0-rc.1', '0.3.1', '0.3.1-alpha.1', '0.3.1-rc.1', '0.4.0-alpha.3', '0.4.1-alpha.1', '0.4.1', '0.2.1-rc.5']
 // DSH checks engines.dsh with includePrerelease (app-boot plugin-compatibility.ts), so this test does too.
 const OPTIONS = { includePrerelease: true }
 
-describe('DSH peers span 0.2.2 and 0.3.0', () => {
-  it('accepts 0.2.2-rc.5+ and 0.3.0-rc.2+ and rejects everything between and around', async () => {
+describe('DSH peers span 0.2.2, 0.3.0 and 0.4.0', () => {
+  it('accepts 0.2.2-rc.5+, 0.3.0-rc.2+ and 0.4.0-rc.1+ and rejects everything between and around', async () => {
     const manifest = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as {
       engines: Record<string, string>
       peerDependencies: Record<string, string>

@@ -136,7 +136,7 @@ async function openRuntime(options: OpenOptions = {}) {
   await ctx.plugin(SubagentRuntime, { maxDepth: options.maxDepth ?? 2, maxActiveSubagents: 8 })
   const runtime = ctx.subagents
   if (typeof runtime.startActivation !== 'function') {
-    throw new Error('Installed @deepseek-ai/dsh-subagent has no startActivation. Install a DSH 0.2.2-rc.5+ or 0.3.0-rc.2+ tree. This test does not skip.')
+    throw new Error('Installed @deepseek-ai/dsh-subagent has no startActivation. Install a DSH 0.2.2-rc.5+, 0.3.0-rc.2+ or 0.4.0-rc.1+ tree. This test does not skip.')
   }
   await ctx.plugin(spawnInProcess, { providerName: 'spawn' })
   await ctx.plugin(forkInProcess, { providerName: 'fork' })
