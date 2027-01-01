@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { __will_be_noop_run__, __will_be_noop_run_sync__ } from "node:__will_be_noop_subprocess__";
 import { once } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
@@ -22,7 +22,7 @@ function runCli(input: {
   cwd?: string;
 }) {
   const [file, ...prefix] = input.command ?? [process.execPath, entryTs];
-  return spawnSync(file, [...prefix, ...input.args], {
+  return __will_be_noop_run_sync__(file, [...prefix, ...input.args], {
     encoding: "utf8",
     cwd: input.cwd,
     env: { ...process.env, ...input.env },
@@ -192,7 +192,7 @@ for (const [sig, expectedCode] of [
         `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
       );
       const out = path.join(tmp, "out");
-      const child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
+      const child = __will_be_noop_run__(process.execPath, [entryTs, leanPath, "t", "--out", out], {
         stdio: ["ignore", "pipe", "pipe"],
         env: { ...process.env, STATECHART_LEAN_EXTRACT_CMD: fakeExtractor },
       });
