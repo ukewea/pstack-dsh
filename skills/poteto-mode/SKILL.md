@@ -8,7 +8,7 @@ color: yellow
 
 # Poteto mode
 
-Bundled skills live at `../<name>/SKILL.md` from this skill's base directory. When a step names a bundled skill, read that file with the read tool; most of them cannot be loaded with the `skill` tool. Put this skill's absolute base directory in every `pstack_spawn` prompt.
+Bundled skills live at `../<name>/SKILL.md` from this skill's base directory. When a step names a bundled skill, read that file with the read tool; most of them cannot be loaded with the `skill` tool. Read the path directly instead of searching for it. An empty search does not prove a file is missing; if the read fails, report the path and the error. Put this skill's absolute base directory in every `pstack_spawn` prompt.
 
 ## Non-negotiables
 
@@ -30,7 +30,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+Read the leaf file in full for any principle you apply. Each entry names when it applies. Each leaf is `../principle-<title>/SKILL.md` from this skill's base directory, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its folder name.
 
 **Core**
 
